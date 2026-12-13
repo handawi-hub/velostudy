@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velo — Behind the Glass Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #EAEAEA;
+      --ink: #111111;
+      --muted: #666666;
+      --line: rgba(17, 17, 17, 0.14);
+      --glass: rgba(255, 255, 255, 0.42);
+      --glass-strong: rgba(255, 255, 255, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Shadow Canvas (Behind the Glass Cursor Silhouette) */
+    #glass-shadow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 24px 96px;
+    }
+
+    /* Ultra-Clean Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .pill-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .pill-btn.primary:hover {
+      opacity: 0.86;
+    }
+
+    /* Hero Editorial */
+    .hero {
+      margin-bottom: 40px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(40px, 6vw, 64px);
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      font-weight: 400;
+      max-width: 720px;
+    }
+
+    /* Single Unified Multimodal Glass Box */
+    .glass-composer {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.04);
+      border-radius: 20px;
+      padding: 24px;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .glass-composer.dragover {
+      border-color: var(--ink);
+      background: var(--glass-strong);
+    }
+
+    .composer-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: none;
+      background: transparent;
+      resize: vertical;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .composer-textarea::placeholder {
+      color: #777777;
+    }
+
+    .attachment-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(17, 17, 17, 0.06);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+
+    .file-chip button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .composer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .media-triggers {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .media-btn {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .media-btn:hover {
+      background: #FFFFFF;
+    }
+
+    /* Step 2: Gemini Strategy Proposal Card */
+    .strategy-box {
+      margin-top: 28px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .strategy-box.active {
+      display: block;
+    }
+
+    .mentor-voice {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .method-card {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .method-card:hover {
+      background: var(--ink);
+      color: var(--bg);
+      transform: translateY(-2px);
+    }
+
+    .method-card:hover .method-tag,
+    .method-card:hover .method-desc {
+      color: rgba(234, 234, 234, 0.8);
+    }
+
+    .method-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .method-name {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .method-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    /* Minimal History List */
+    .history-section {
+      margin-top: 64px;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      padding: 18px 8px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      transition: padding-left 0.2s ease, background 0.2s ease;
+    }
+
+    .history-row:hover {
+      padding-left: 14px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .row-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .row-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .row-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Step 3: Focused Study Workspace View */
+    #study-view {
+      display: none;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .study-back {
+      margin-bottom: 28px;
+    }
+
+    .study-header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    .study-method-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .study-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1.08;
+      font-weight: 400;
+    }
+
+    /* 3-Pillar Frosted Recall Cards */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .pillar-card {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 16px;
+      padding: 20px;
+      user-select: none;
+    }
+
+    .pillar-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pillar-heading {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .pillar-body {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #222;
+      margin-bottom: 14px;
+    }
+
+    /* Press-to-Reveal Frosted Mask */
+    .recall-secret {
+      position: relative;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(17, 17, 17, 0.04);
+      font-size: 13px;
+      line-height: 1.5;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .recall-secret-text {
+      filter: blur(7px);
+      transition: filter 0.25s ease;
+    }
+
+    .recall-secret.revealed .recall-secret-text,
+    .recall-secret:active .recall-secret-text {
+      filter: blur(0px);
+    }
+
+    .recall-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.25);
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .recall-secret.revealed .recall-hint,
+    .recall-secret:active .recall-hint {
+      opacity: 0;
+    }
+
+    /* Deep Dive Editorial Article */
+    .deep-dive {
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 32px;
+      margin-bottom: 36px;
+    }
+
+    .deep-dive h3 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 28px;
+      font-weight: 400;
+      margin-bottom: 14px;
+    }
+
+    .deep-dive p {
+      font-size: 15.5px;
+      line-height: 1.75;
+      color: #1D1D1D;
+      margin-bottom: 16px;
+    }
+
+    /* Integrated Mentor Thread (Saved Automatically) */
+    .mentor-thread {
+      border-top: 1px solid var(--line);
+      padding-top: 28px;
+    }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .msg {
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      max-width: 85%;
+    }
+
+    .msg.mentor {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      align-self: flex-start;
+    }
+
+    .msg.user {
+      background: var(--ink);
+      color: var(--bg);
+      align-self: flex-end;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 10px;
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 6px 6px 18px;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Minimal Modal for API Key */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.35);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #F4F4F4;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal-card h4 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 26px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .modal-card input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    .loader-dot {
+      display: inline-block;
+      animation: pulse 1.2s infinite;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lapisan Bayangan Siluet Kursor di Balik Kaca -->
+  <canvas id="glass-shadow-canvas"></canvas>
+
+  <div class="app-shell">
+    <header>
+      <div class="brand" onclick="goHome()">
+        <span class="brand-title">Velo</span>
+        <span class="brand-sub">Behind the Glass • Second Brain</span>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" onclick="openKeyModal()" id="key-status-btn">API Key</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: CLEAN INPUT & HISTORI -->
+    <main id="home-view">
+      <section class="hero">
+        <div class="hero-eyebrow">Otak Kedua & Mentor Polimatik</div>
+        <h1 class="hero-title">Lempar apa saja yang ingin kamu pahami hari ini.</h1>
+      </section>
+
+      <!-- Satu Kotak Input Kaca Buram -->
+      <section class="glass-composer" id="dropzone">
+        <textarea
+          id="raw-input"
+          class="composer-textarea"
+          placeholder="Tulis narasi, tempel catatan kuliah, atau seret file PDF, gambar diagram, rekaman audio, maupun video ke sini..."
+        ></textarea>
+
+        <div class="attachment-strip" id="attachment-strip"></div>
+
+        <div class="composer-footer">
+          <div class="media-triggers">
+            <label class="media-btn">
+              + PDF / Gambar / Audio / Video
+              <input type="file" id="file-picker" accept=".pdf,image/*,audio/*,video/*,.txt,.md" multiple hidden />
+            </label>
+            <button type="button" class="media-btn" id="mic-btn" onclick="toggleVoiceNote()">Rekam Suara</button>
+          </div>
+
+          <button type="button" class="pill-btn primary" id="analyze-btn" onclick="analyzeWithGemini()">
+            Mulai Pahami →
+          </button>
+        </div>
+      </section>
+
+      <!-- LANGKAH 2: GEMINI MENAWARKAN METODE BELAJAR -->
+      <section class="strategy-box" id="strategy-box">
+        <div class="hero-eyebrow">Rekomendasi Mentor Gemini</div>
+        <p class="mentor-voice" id="mentor-diagnosis"></p>
+        <div class="method-grid" id="method-options"></div>
+      </section>
+
+      <!-- HISTORI TERSIMPAN OTOMATIS -->
+      <section class="history-section">
+        <div class="section-label">
+          <span>Histori Belajar Tersimpan</span>
+          <span id="history-count">0 Materi</span>
+        </div>
+        <div id="history-list"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: RUANG BELAJAR TERFOKUS -->
+    <section id="study-view">
+      <div class="study-back">
+        <button class="pill-btn" onclick="goHome()">← Kembali ke Input & Histori</button>
+      </div>
+
+      <div class="study-header">
+        <div class="study-method-badge" id="active-method-label">METODE BELAJAR</div>
+        <h2 class="study-title" id="active-title">Judul Materi</h2>
+      </div>
+
+      <!-- Ringkasan 3-Pilar dengan Kaca Buram Active Recall -->
+      <div class="pillars-grid" id="pillars-container"></div>
+
+      <!-- Ulasan Lengkap Editorial -->
+      <article class="deep-dive" id="deep-dive-container"></article>
+
+      <!-- Diskusi Lanjutan dengan Mentor (Tersimpan di Histori) -->
+      <div class="mentor-thread">
+        <div class="section-label">
+          <span>Diskusi & Uji Pemahaman Bersama Mentor</span>
+          <span>Tersimpan Otomatis</span>
+        </div>
+        <div class="chat-log" id="chat-log"></div>
+        <form class="chat-input-bar" onsubmit="sendFollowUp(event)">
+          <input type="text" id="chat-input" placeholder="Tanya bagian yang belum jelas, atau coba jelaskan ulang dengan bahasamu..." />
+          <button type="submit" class="pill-btn primary">Kirim</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Pengaturan Gemini API Key -->
+  <div class="modal-backdrop" id="key-modal">
+    <div class="modal-card">
+      <h4>Hubungkan Otak Gemini</h4>
+      <p>Masukkan Gemini API Key Anda. Key disimpan secara lokal di browser ini dan digunakan langsung untuk memproses PDF, gambar, audio, video, serta narasi.</p>
+      <input type="password" id="api-key-input" placeholder="AIzaSy..." />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="pill-btn" onclick="closeKeyModal()">Tutup</button>
+        <button class="pill-btn primary" onclick="saveApiKey()">Simpan Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       1. BEHIND-THE-GLASS CURSOR SILHOUETTE ENGINE
+       ========================================================== */
+    const canvas = document.getElementById('glass-shadow-canvas');
+    const ctx = canvas.getContext('2d');
+    let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, pressed: false, active: false };
+    let smooth = { x: pointer.x, y: pointer.y, radius: 130, alpha: 0.06 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    });
+    window.addEventListener('pointerdown', () => pointer.pressed = true);
+    window.addEventListener('pointerup', () => pointer.pressed = false);
+
+    function renderShadow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      smooth.x += (pointer.x - smooth.x) * 0.14;
+      smooth.y += (pointer.y - smooth.y) * 0.14;
+      const targetRadius = pointer.pressed ? 75 : 145;
+      const targetAlpha = pointer.pressed ? 0.14 : 0.065;
+      smooth.radius += (targetRadius - smooth.radius) * 0.15;
+      smooth.alpha += (targetAlpha - smooth.alpha) * 0.15;
+
+      if (pointer.active) {
+        const grad = ctx.createRadialGradient(smooth.x, smooth.y, 8, smooth.x, smooth.y, smooth.radius);
+        grad.addColorStop(0, `rgba(17, 17, 17, ${smooth.alpha})`);
+        grad.addColorStop(0.55, `rgba(17, 17, 17, ${smooth.alpha * 0.45})`);
+        grad.addColorStop(1, 'rgba(17, 17, 17, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(smooth.x, smooth.y, smooth.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(renderShadow);
+    }
+    renderShadow();
+
+    /* ==========================================================
+       2. STATE & PERSISTENT SECOND-BRAIN HISTORY (localStorage)
+       ========================================================== */
+    const STORAGE_KEY = 'velo_second_brain_v2';
+    const API_KEY_STORAGE = 'velo_gemini_api_key';
+
+    let attachedFiles = [];
+    let pendingPayload = null;
+    let activeSessionId = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    const defaultSessions = [
+      {
+        id: 'demo-semiotika',
+        title: 'Semiotika Roland Barthes: Denotasi, Konotasi & Mitos',
+        methodName: 'Bedah First-Principles + Kaca Buram Active Recall',
+        createdAt: 'Tersimpan di Otak Kedua',
+        pillars: [
+          {
+            num: '01',
+            heading: 'Penanda & Petanda',
+            body: 'Setiap tanda visual atau kata terdiri dari wujud fisik (penanda) dan konsep mental di kepala kita (petanda).',
+            recall: 'Contoh: Mawar merah (penanda) + simbol kasih sayang romantis (petanda).'
+          },
+          {
+            num: '02',
+            heading: 'Denotasi vs Konotasi',
+            body: 'Denotasi adalah makna harfiah tingkat pertama; konotasi adalah lapisan makna emosional dan kultural di baliknya.',
+            recall: 'Foto hitam-putih secara denotatif adalah gambar tanpa warna, secara konotatif memberi kesan nostalgia atau dramatis.'
+          },
+          {
+            num: '03',
+            heading: 'Mitos sebagai Ideologi',
+            body: 'Ketika konotasi diulang terus-menerus oleh media hingga dianggap sebagai "kebenaran alami", lahirlah mitos.',
+            recall: 'Mitos membuat konstruksi budaya tampak seolah-olah hukum alam yang tidak perlu dipertanyakan.'
+          }
+        ],
+        deepDiveTitle: 'Mengapa Memahami Mitos Membuat Kita Kritis terhadap Media?',
+        deepDiveParagraphs: [
+          'Roland Barthes menunjukkan bahwa pesan visual tidak pernah benar-benar netral. Di balik apa yang tampak sederhana di layar atau halaman cetak, selalu ada sistem tanda tingkat kedua yang bekerja secara halus.',
+          'Dengan memisahkan lapisan denotasi dan konotasi, seorang pembuat karya maupun pembaca kritis dapat membongkar bagaimana narasi publik dibentuk—dan bagaimana memilih simbol yang tepat untuk menyampaikan gagasan.'
+        ],
+        chat: [
+          {
+            role: 'mentor',
+            text: 'Materi ini sudah diringkas dalam 3 pilar. Coba tahan klik pada kotak buram di setiap pilar untuk menguji ingatanmu, atau jelaskan ulang konsep "Mitos" versi Barthes dengan contoh sehari-hari.'
+          }
+        ]
+      }
+    ];
+
+    function loadSessions() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSessions));
+        return defaultSessions;
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveSessions(sessions) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+      renderHistory();
+    }
+
+    /* ==========================================================
+       3. MULTIMODAL INPUT HANDLERS (PDF, IMAGE, AUDIO, VIDEO, VOICE)
+       ========================================================== */
+    const filePicker = document.getElementById('file-picker');
+    const dropzone = document.getElementById('dropzone');
+
+    filePicker.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    function handleFiles(fileList) {
+      Array.from(fileList).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = reader.result.split(',')[1];
+          attachedFiles.push({
+            name: file.name,
+            mimeType: file.type || 'text/plain',
+            data: base64
+          });
+          renderAttachments();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderAttachments() {
+      const strip = document.getElementById('attachment-strip');
+      strip.innerHTML = attachedFiles.map((f, idx) => `
+        <span class="file-chip">
+          ${f.name}
+          <button type="button" onclick="removeAttachment(${idx})">×</button>
+        </span>
+      `).join('');
+    }
+
+    function removeAttachment(idx) {
+      attachedFiles.splice(idx, 1);
+      renderAttachments();
+    }
+
+    async function toggleVoiceNote() {
+      const btn = document.getElementById('mic-btn');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        btn.textContent = 'Rekam Suara';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onload = () => {
+            attachedFiles.push({
+              name: `Rekaman-Suara-${new Date().toLocaleTimeString('id-ID')}.webm`,
+              mimeType: 'audio/webm',
+              data: reader.result.split(',')[1]
+            });
+            renderAttachments();
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        btn.textContent = '● Hentikan Rekaman';
+      } catch (err) {
+        alert('Izin mikrofon tidak tersedia di browser ini.');
+      }
+    }
+
+    /* ==========================================================
+       4. GEMINI BRAIN: DIAGNOSIS & METHOD PROPOSAL
+       ========================================================== */
+    function getApiKey() {
+      return localStorage.getItem(API_KEY_STORAGE) || '';
+    }
+
+    async function callGemini(parts, jsonMode = false) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        openKeyModal();
+        throw new Error('API Key belum diisi');
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: jsonMode ? { responseMimeType: 'application/json' } : {}
+      };
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error?.message || 'Gagal terhubung ke Gemini');
+      }
+      const data = await res.json();
+      return data.candidates[0].content.parts[0].text;
+    }
+
+    async function analyzeWithGemini() {
+      const text = document.getElementById('raw-input').value.trim();
+      if (!text && attachedFiles.length === 0) {
+        alert('Masukkan narasi atau unggah minimal satu file terlebih dahulu.');
+        return;
+      }
+
+      const btn = document.getElementById('analyze-btn');
+      btn.textContent = 'Otak Gemini Menganalisis...';
+      btn.disabled = true;
+
+      try {
+        const parts = [
+          {
+            text: `Kamu adalah Mentor Polimatik dan Otak Kedua pengguna. Analisis materi yang diberikan pengguna (bisa berupa narasi, PDF, gambar, audio, atau video).
+Balas HANYA dalam JSON valid dengan struktur:
+{
+  "topicTitle": "Judul ringkas & tajam untuk materi ini",
+  "diagnosis": "1-2 kalimat sapaan mentor yang memetakan inti kerumitan materi ini dan menyarankan cara terbaik memahaminya.",
+  "methods": [
+    {
+      "tag": "METODE 01",
+      "name": "Nama metode belajar yang paling cocok (misal: Analogi First-Principles & Kaca Buram)",
+      "desc": "Alasan singkat mengapa metode ini efektif untuk materi tersebut."
+    },
+    {
+      "tag": "METODE 02",
+      "name": "Nama metode alternatif (misal: Peta Sebab-Akibat & Studi Kasus Nyata)",
+      "desc": "Alasan singkat kapan memilih pendekatan ini."
+    },
+    {
+      "tag": "METODE 03",
+      "name": "Nama metode uji cepat (misal: Simulasi Feynman & Debat Kritis)",
+      "desc": "Fokus pada menguji pemahaman aktif."
+    }
+  ]
+}
+Materi pengguna: ${text || '(Lihat lampiran file)'}`
+          }
+        ];
+
+        attachedFiles.forEach((f) => {
+          parts.push({ inlineData: { mimeType: f.mimeType, data: f.data } });
+        });
+
+        pendingPayload = { text, files: [...attachedFiles], parts };
+        const rawJson = await callGemini(parts, true);
+        const proposal = JSON.parse(rawJson);
+
+        document.getElementById('mentor-diagnosis').textContent = proposal.diagnosis;
+        const grid = document.getElementById('method-options');
+        grid.innerHTML = proposal.methods.map((m) => `
+          <button type="button" class="method-card" onclick='generateStudySession(${JSON.stringify(proposal.topicTitle)}, ${JSON.stringify(m.name)})'>
+            <div class="method-tag">${m.tag}</div>
+            <div class="method-name">${m.name}</div>
+            <div class="method-desc">${m.desc}</div>
+          </button>
+        `).join('');
+
+        document.getElementById('strategy-box').classList.add('active');
+      } catch (e) {
+        if (e.message !== 'API Key belum diisi') alert(e.message);
+      } finally {
+        btn.textContent = 'Mulai Pahami →';
+        btn.disabled = false;
+      }
+    }
+
+    async function generateStudySession(topicTitle, chosenMethod) {
+      const box = document.getElementById('strategy-box');
+      box.innerHTML = `<div class="loader-dot">Menyusun ruang belajar dengan metode "${chosenMethod}" dan menyimpan ke histori...</div>`;
+
+      try {
+        const pastTitles = loadSessions().map(s => s.title).join(', ');
+        const buildPrompt = [
+          {
+            text: `Susun materi belajar lengkap berdasarkan input pengguna menggunakan metode: "${chosenMethod}".
+Judul topik: "${topicTitle}".
+Materi terdahulu di otak kedua pengguna: [${pastTitles}]. Jika relevan, kaitkan sedikit di ulasan lengkap.
+Balas HANYA dalam JSON valid dengan struktur:
+{
+  "title": "${topicTitle}",
+  "pillars": [
+    { "num": "01", "heading": "Judul Pilar 1", "body": "Penjelasan inti jernih", "recall": "Rumus/contoh/kunci ingatan yang akan disembunyikan di balik kaca buram" },
+    { "num": "02", "heading": "Judul Pilar 2", "body": "Penjelasan inti jernih", "recall": "Kunci ingatan tersembunyi" },
+    { "num": "03", "heading": "Judul Pilar 3", "body": "Penjelasan inti jernih", "recall": "Kunci ingatan tersembunyi" }
+  ],
+  "deepDiveTitle": "Judul Ulasan Mendalam yang Editorial",
+  "deepDiveParagraphs": ["Paragraf ulasan lengkap 1", "Paragraf ulasan lengkap 2", "Paragraf koneksi & penerapan nyata"],
+  "openingQuestion": "Satu pertanyaan pemantik dari mentor untuk menguji pemahaman pengguna"
+}
+Materi sumber: ${pendingPayload.text || '(Lihat lampiran)'}`
+          }
+        ];
+
+        pendingPayload.files.forEach((f) => {
+          buildPrompt.push({ inlineData: { mimeType: f.mimeType, data: f.data } });
+        });
+
+        const raw = await callGemini(buildPrompt, true);
+        const generated = JSON.parse(raw);
+
+        const newSession = {
+          id: 'session-' + Date.now(),
+          title: generated.title,
+          methodName: chosenMethod,
+          createdAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+          pillars: generated.pillars,
+          deepDiveTitle: generated.deepDiveTitle,
+          deepDiveParagraphs: generated.deepDiveParagraphs,
+          chat: [{ role: 'mentor', text: generated.openingQuestion }]
+        };
+
+        const sessions = loadSessions();
+        sessions.unshift(newSession);
+        saveSessions(sessions);
+
+        // Reset composer
+        document.getElementById('raw-input').value = '';
+        attachedFiles = [];
+        renderAttachments();
+        box.classList.remove('active');
+
+        openSession(newSession.id);
+      } catch (e) {
+        alert('Terjadi kendala saat menyusun materi: ' + e.message);
+      }
+    }
+
+    /* ==========================================================
+       5. STUDY WORKSPACE & PERSISTENT MENTOR CHAT
+       ========================================================== */
+    function openSession(id) {
+      const sessions = loadSessions();
+      const session = sessions.find(s => s.id === id);
+      if (!session) return;
+
+      activeSessionId = id;
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('study-view').style.display = 'block';
+
+      document.getElementById('active-method-label').textContent = session.methodName;
+      document.getElementById('active-title').textContent = session.title;
+
+      document.getElementById('pillars-container').innerHTML = session.pillars.map((p) => `
+        <div class="pillar-card">
+          <div class="pillar-num">PILAR ${p.num}</div>
+          <div class="pillar-heading">${p.heading}</div>
+          <div class="pillar-body">${p.body}</div>
+          <div class="recall-secret" onclick="this.classList.toggle('revealed')">
+            <div class="recall-secret-text">${p.recall}</div>
+            <div class="recall-hint">Tahan / Klik untuk Buka Kaca</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('deep-dive-container').innerHTML = `
+        <h3>${session.deepDiveTitle}</h3>
+        ${session.deepDiveParagraphs.map(p => `<p>${p}</p>`).join('')}
+      `;
+
+      renderChatLog(session.chat);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderChatLog(messages) {
+      const log = document.getElementById('chat-log');
+      log.innerHTML = messages.map(m => `
+        <div class="msg ${m.role}">${m.text.replace(/\n/g, '<br>')}</div>
+      `).join('');
+    }
+
+    async function sendFollowUp(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const userText = input.value.trim();
+      if (!userText || !activeSessionId) return;
+
+      const sessions = loadSessions();
+      const session = sessions.find(s => s.id === activeSessionId);
+      session.chat.push({ role: 'user', text: userText });
+      saveSessions(sessions);
+      renderChatLog(session.chat);
+      input.value = '';
+
+      try {
+        const contextPrompt = `Kamu adalah Mentor Polimatik yang sedang membimbing pengguna mempelajari "${session.title}" dengan metode "${session.methodName}".
+Ringkasan materi: ${JSON.stringify(session.pillars)}.
+Riwayat obrolan: ${session.chat.map(c => c.role + ': ' + c.text).join('\n')}.
+Berikan jawaban mentor yang jernih, empatik, mendalam namun mudah dicerna. Jika pengguna mencoba menjelaskan ulang konsep, evaluasi ketepatannya dengan hangat.`;
+
+        const reply = await callGemini([{ text: contextPrompt }], false);
+        session.chat.push({ role: 'mentor', text: reply });
+        saveSessions(sessions);
+        renderChatLog(session.chat);
+      } catch (err) {
+        if (err.message !== 'API Key belum diisi') {
+          session.chat.push({ role: 'mentor', text: 'Maaf, koneksi ke Gemini terputus: ' + err.message });
+          renderChatLog(session.chat);
+        }
+      }
+    }
+
+    function goHome() {
+      activeSessionId = null;
+      document.getElementById('study-view').style.display = 'none';
+      document.getElementById('home-view').style.display = 'block';
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const sessions = loadSessions();
+      document.getElementById('history-count').textContent = `${sessions.length} Materi`;
+      const list = document.getElementById('history-list');
+      list.innerHTML = sessions.map((s, i) => `
+        <div class="history-row" onclick="openSession('${s.id}')">
+          <div class="row-num">${String(i + 1).padStart(2, '0')}</div>
+          <div class="row-title">${s.title}</div>
+          <div class="row-meta">${s.chat.length} pesan • ${s.createdAt}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================
+       6. API KEY MODAL CONTROLS
+       ========================================================== */
+    function openKeyModal() {
+      document.getElementById('api-key-input').value = getApiKey();
+      document.getElementById('key-modal').classList.add('open');
+    }
+    function closeKeyModal() {
+      document.getElementById('key-modal').classList.remove('open');
+    }
+    function saveApiKey() {
+      const val = document.getElementById('api-key-input').value.trim();
+      localStorage.setItem(API_KEY_STORAGE, val);
+      updateKeyBadge();
+      closeKeyModal();
+    }
+    function updateKeyBadge() {
+      const btn = document.getElementById('key-status-btn');
+      btn.textContent = getApiKey() ? 'Gemini Terhubung ●' : 'Set API Key';
+    }
+
+    // Init
+    updateKeyBadge();
+    renderHistory();
+  </script>
+</body>
+</html>
